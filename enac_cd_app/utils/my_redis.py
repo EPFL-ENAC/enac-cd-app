@@ -149,15 +149,21 @@ def get_load_report(query: dict[str, int]) -> dict:
         query = {'1_hour': 3600, '1_day': 86400, '1_week': 604800}
         nb of jobs with starting, running, success, error
     """
-    now = datetime.datetime.now()
+    now = datetime.datetime.now(datetime.timezone.utc)
+
     periods = {
         name: now - datetime.timedelta(seconds=seconds)
         for name, seconds in query.items()
     }
+
     load_report = {
-        period: {status: 0 for status in ["starting", "running", "success", "error"]}
+        period: {
+            status: 0
+            for status in ["starting", "running", "success", "error"]
+        }
         for period in periods
     }
+
     for running_deploy in RunningAppDeployment.find().all():
         for period in periods:
             if running_deploy.started_at > periods[period]:
